@@ -4,15 +4,6 @@
   config,
   ...
 }: let
-  hyprlandConfigDir = ./config;
-  configStr =
-    builtins.concatStringsSep "\n"
-    ((
-        map
-        (f: builtins.readFile "${hyprlandConfigDir}/${f}")
-        (builtins.attrNames (lib.readDir hyprlandConfigDir))
-      )
-      ++ [config.hyprland.monitors]);
 in {
   nix.settings = {
     substituters = ["https://hyprland.cachix.org"];
@@ -22,13 +13,32 @@ in {
 
   home-manager.users.${config.username} = {
     home.sessionVariables.NIXOS_OZONE_WL = "1";
+    home.packages = [
+      pkgs.qt6.qtimageformats
+    ];
 
     wayland.windowManager.hyprland = {
       enable = true;
       portalPackage = pkgs.xdg-desktop-portal-hyprland;
 
-      configType = "hyprlang";
-      extraConfig = configStr;
+      configType = "lua";
+
+      extraLuaFiles = {
+        "binds" = {content = ./config/lua/keybinds.lua;};
+        "env" = {content = ./config/lua/env.lua;};
+        "execs" = {content = ./config/lua/execs.lua;};
+        "general" = {content = ./config/lua/general.lua;};
+        "monitors" = {content = config.hyprland.monitors;};
+        "ui.colors" = {content = ./config/lua/colors.lua;};
+        "ui.rules" = {content = ./config/lua/rules.lua;};
+      };
+
+      xdph.settings = {
+        screencopy = {
+          cursor_mode = 2;
+          max_fps = 0;
+        };
+      };
     };
 
     dconf.enable = true;
@@ -128,16 +138,21 @@ in {
     };
   };
 
+  programs.waybar = {
+    enable = true;
+  };
+
+  security.polkit.enable = true;
+
   users.users.${config.username}.packages = [
     pkgs.awww
-    pkgs.waybar
     pkgs.waypaper
     pkgs.dunst
     pkgs.pavucontrol
+    pkgs.hyprpolkitagent
 
     pkgs.hyprshot
 
-    pkgs.polkit
     (pkgs.yazi.override {
       _7zz = pkgs._7zz-rar;
     })

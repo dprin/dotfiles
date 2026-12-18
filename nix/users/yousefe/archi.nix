@@ -1,11 +1,11 @@
 {pkgs, ...}:
 pkgs.stdenv.mkDerivation rec {
   pname = "archi";
-  version = "5.9.0";
+  version = "5.10.0";
 
   src = pkgs.fetchurl {
-    url = "https://www.archimatetool.com/downloads/archi/${version}/Archi-Linux64-${version}.tgz";
-    hash = "sha256-0/3/EZw5upB0dvyhS0sfKqp7C4tc6vGDW+O9WU5iTc8=";
+    url = "https://github.com/archimatetool/archi.io/releases/download/5.10_0/Archi-Linux64-${version}.tgz";
+    hash = "sha256-+UIkVaAKIvU0DcKGks6v4K1yDIzeg56q+w+rHOpXKH8=";
   };
 
   nativeBuildInputs = [

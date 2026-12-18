@@ -1,0 +1,18 @@
+---@module 'hl'
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("swww-daemon --format xrgb")
+    hl.exec_cmd("/usr/lib/geoclue-2.0/demos/agent & gammastep")
+    hl.exec_cmd("dunst")
+    hl.exec_cmd("xremap --watch=config,device ~/.config/xremap/config.yml")
+    hl.exec_cmd("hyprpm reload")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("/home/prin/.config/hypr/scripts/PortalHyprland-NixOS.sh")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("hyprctl setcursor Adwaita 24")
+    hl.exec_cmd("dconf write/org/gnome/desktop/interface/gtk-theme \"'Nightfox-Dark'\"")
+    hl.exec_cmd("findex-daemon")
+end)

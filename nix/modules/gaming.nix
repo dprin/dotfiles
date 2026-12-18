@@ -63,8 +63,6 @@ in {
       pkgs.limo
 
       pkgs.ckan
-
-      pkgs.shadps4
     ];
   };
 }

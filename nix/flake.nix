@@ -4,6 +4,8 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
+    flake-utils.url = "github:numtide/flake-utils";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -18,6 +20,8 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    claude-desktop-nix-flake.url = "github:dprin/claude-desktop-nix-flake";
   };
 
   outputs = {
@@ -25,6 +29,7 @@
     home-manager,
     nvf,
     agenix,
+    claude-desktop-nix-flake,
     ...
   }: let
     system = "x86_64-linux";
@@ -53,6 +58,12 @@
         defaultModules
         ++ [
           ./users/yousefe
+
+          claude-desktop-nix-flake.nixosModules.default
+          {
+            nixpkgs.config.allowUnfree = true;
+            programs.claude-desktop.enable = true;
+          }
         ];
     };
   };

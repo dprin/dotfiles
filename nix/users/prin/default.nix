@@ -1,4 +1,10 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  claude-desktop,
+  ...
+}: let
+  system = "x86_64-linux";
+in {
   config = rec {
     gaming = true;
     editor = "nvim";
@@ -17,6 +23,7 @@
 
     users.users.${username}.packages = [
       pkgs.solaar
+      claude-desktop.packages.${system}.claude-desktop
     ];
   };
 

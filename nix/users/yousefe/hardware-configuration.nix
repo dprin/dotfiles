@@ -2,19 +2,72 @@
 # and may be overwritten by future invocations.  Please make changes
 # to /etc/nixos/configuration.nix instead.
 {
+  pkgs,
   config,
   lib,
   modulesPath,
   ...
-}: {
+}
+: let
+  nvidia-offload = pkgs.writeShellScriptBin "nvidia-offload" ''
+    export __NV_PRIME_RENDER_OFFLOAD=1
+    export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export __VK_LAYER_NV_optimus=NVIDIA_only
+    exec "$@"
+  '';
+  no-offload = pkgs.writeShellScriptBin "no-offload" ''
+    export __NV_PRIME_RENDER_OFFLOAD=0
+    export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=
+    export __GLX_VENDOR_LIBRARY_NAME=
+    export __VK_LAYER_NV_optimus=
+    exec "$@"
+  '';
+in {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
+
+  boot.extraModprobeConfig = ''
+    blacklist nouveau
+    options nouveau modeset=0
+    options hid_generic force=1
+  '';
+
+  boot.blacklistedKernelModules = ["nouveau"];
 
   boot.initrd.availableKernelModules = ["xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "rtsx_pci_sdmmc"];
   boot.initrd.kernelModules = [];
   boot.kernelModules = ["kvm-intel"];
   boot.extraModulePackages = [];
+
+  hardware.graphics.enable = true;
+  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+
+  hardware.nvidia = {
+    modesetting.enable = true;
+    # powerManagement.finegrained = true;
+    open = false;
+
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true;
+      };
+
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+
+    package = config.boot.kernelPackages.nvidiaPackages.production;
+  };
+
+  environment.systemPackages = [
+    nvidia-offload
+    no-offload
+  ];
+
+  services.xserver.videoDrivers = ["nvidia"];
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/d245f13d-736c-4340-b819-01825982b4b9";
@@ -32,5 +85,4 @@
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }
